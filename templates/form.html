@@ -1,0 +1,85 @@
+{% extends "layout.html" %}
+
+{% block title %}New Scan - URL Word Counter{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>New URL Scan</h1>
+    {% if error %}
+    <div class="alert">
+        {{ error }}
+    </div>
+    {% endif %}
+    <form action="/scan" method="post" id="scanForm">
+        <div class="form-group">
+            <label for="url">Enter URL to Scan:</label>
+            <input
+                    type="url"
+                    id="url"
+                    name="url"
+                    placeholder="https://example.com"
+                    pattern="https://.*"
+                    title="URL must start with https:// (HTTPS only)"
+                    required>
+        </div>
+        <button type="submit" id="scanButton">
+            <span class="button-text">Scan URL</span>
+            <span class="spinner" aria-hidden="true"></span>
+        </button>
+    </form>
+</div>
+
+<script>
+    // Clear error message when user modifies the input or submits the form
+    const urlInput = document.getElementById('url');
+    const errorDiv = document.querySelector('.alert');
+    const form = document.getElementById('scanForm');
+    const scanButton = document.getElementById('scanButton');
+    const spinner = scanButton.querySelector('.spinner');
+
+    if (errorDiv) {
+        // Clear error on input change
+        urlInput.addEventListener('input', function() {
+            errorDiv.style.display = 'none';
+        });
+
+        // Clear error on form submit
+        form.addEventListener('submit', function() {
+            errorDiv.style.display = 'none';
+        });
+    }
+
+    /**
+     * Set the custom validation message based on the current validity state.
+     * This avoids the default browser messages from being shown.
+     */
+    function updateValidationMessage() {
+        // Reset first to read the "natural" validity state
+        urlInput.setCustomValidity('');
+
+        if (urlInput.value === '') {
+            urlInput.setCustomValidity('Please enter a URL starting with https://');
+        } else if (urlInput.validity.typeMismatch) {
+            urlInput.setCustomValidity('Please enter a valid URL (e.g., https://example.com)');
+        } else if (urlInput.validity.patternMismatch) {
+            urlInput.setCustomValidity('URL must start with https:// (HTTPS only)');
+        }
+        // If it's valid, setCustomValidity('') was already called above
+    }
+
+    // Update messages when user types so the NEXT time validation UI shows, it's correct
+    urlInput.addEventListener('input', updateValidationMessage);
+
+    // Also update on invalid event (when user clicks submit)
+    urlInput.addEventListener('invalid', updateValidationMessage);
+
+    // Handle form submission to clear server-side errors
+    form.addEventListener('submit', function() {
+        if (this.checkValidity()) {
+            if (errorDiv) errorDiv.style.display = 'none';
+            scanButton.disabled = true;
+            spinner.style.display = 'inline-block';
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "layout.html" %}
+
+{% block title %}Results for {{ scan.url }} - URL Word Counter{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Scan Results</h1>
+    <p><strong>Redirected:</strong> {{ 'Yes' if scan.was_redirected else 'No' }}</p>
+    <p><strong>Normalized URL:</strong> <a href="{{ scan.url }}" target="_blank">{{ scan.url }}</a></p>
+    {% if scan.original_urls %}
+    <p><strong>Input URL(s):</strong></p>
+    <ul>
+        {% for original in scan.original_urls %}
+        <li><a href="{{ original.url }}" target="_blank">{{ original.url }}</a></li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+    <p><strong>Scanned at:</strong> {{ scan.scanned_at.strftime('%m/%d/%Y, %I:%M:%S %p') }} CST</p>
+
+    <h2>Top 10 Most Common Words</h2>
+    <ul class="result-list">
+        {% for word_count in words %}
+        <li class="result-item">
+            <span class="word"><strong>{{ loop.index }}.</strong> {{ word_count.word }}</span>
+            <span class="count">{{ word_count.count }} occurrences</span>
+        </li>
+        {% endfor %}
+    </ul>
+    
+    <div style="margin-top: 2rem;">
+        <a href="/" class="button">Back to Home</a>
+        <a href="/form" class="button">Scan Another URL</a>
+        <form action="/delete/{{ scan.id }}" method="post" style="display: inline; margin: 0;">
+            <button type="submit" class="button button-danger" onclick="return confirm('Are you sure you want to delete this scan?')" title="Delete scan">Delete</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

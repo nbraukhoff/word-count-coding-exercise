@@ -1,0 +1,45 @@
+{% extends "layout.html" %}
+
+{% block title %}Previous Scans - URL Word Counter{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Scanned URLs</h1>
+    {% if scans %}
+    <table>
+        <thead>
+            <tr>
+                <th>URL</th>
+                <th>Most Common Word</th>
+                <th>Count</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for scan in scans %}
+            <tr>
+                <td>
+                    {{ (scan.url[:30] + '...') if scan.url|length > 30 else scan.url }}
+                    {% if scan.original_urls|length > 1 %}
+                    <br><small>({{ scan.original_urls|length }} inputs)</small>
+                    {% endif %}
+                </td>
+                <td>{{ scan.top_word.word if scan.top_word else 'N/A' }}</td>
+                <td>{{ scan.top_word.count if scan.top_word else 0 }}</td>
+                <td>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <a href="/result/{{ scan.id }}" class="button button-table">Results</a>
+                        <form action="/delete/{{ scan.id }}" method="post" style="margin: 0;">
+                            <button type="submit" class="button button-table button-danger" onclick="return confirm('Are you sure you want to delete this scan?')" title="Delete scan">Delete</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No scans found yet. <a href="/form">Start your first scan!</a></p>
+    {% endif %}
+</div>
+{% endblock %}
